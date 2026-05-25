@@ -1,0 +1,433 @@
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bank Management System</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background-image: url("https://img.freepik.com/free-vector/gradient-technology-futuristic-background_23-2149122416.jpg");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+  }
+  header {
+    background: linear-gradient(90deg, #003366, #0055aa, #003366);
+    background-size: 300% 300%;
+    animation: gradientMove 8s infinite alternate;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    font-size: 22px;
+    font-weight: bold;
+    border-radius: 0 0 15px 15px;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+  }
+  label {
+  display: block;
+  text-align: left;
+  width: 80%;
+  margin: 8px auto 2px;
+  font-weight: bold;
+  color: #003366;
+}
+  @keyframes gradientMove {0% {background-position:left;}100% {background-position:right;}}
+  nav {
+    width: 200px;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(5px);
+    padding: 20px;
+    height: 100vh;
+    float: left;
+    border-radius: 0 15px 15px 0;
+    color: white;
+    display: none;
+  }
+  nav h3 { margin-bottom: 15px; color: #fff; }
+  nav a {
+    display: block;
+    text-decoration: none;
+    margin: 8px 0;
+    padding: 10px;
+    background: rgba(0,51,102,0.9);
+    color: white;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 16px;
+    transition: 0.3s;
+    cursor: pointer;
+  }
+  nav a:hover { background: rgba(0,85,170,0.95); transform: scale(1.05); }
+  .content { margin-left: 220px; padding: 20px; }
+  .card {
+    background: rgba(255,255,255,0.9);
+    padding: 20px;
+    margin: 15px auto;
+    border-radius: 10px;
+    box-shadow: 0px 4px 10px rgba(0,0,0,0.3);
+    width: 500px;
+    text-align: center;
+    transition: 0.3s;
+  }
+  .card:hover { transform: scale(1.02); box-shadow:0px 6px 15px rgba(0,0,0,0.5); }
+  input, button, textarea {
+    width: 80%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+  }
+  button {
+    background: #003366; color:white; font-weight:bold; cursor:pointer; transition:0.3s;
+  }
+  button:hover { background: #0055aa; transform: scale(1.05);}
+  table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+  table, th, td { border:1px solid #999; }
+  th, td { padding:8px; text-align:center; }
+  .hidden { display:none; }
+  .balance { margin-top: 15px; font-size:18px; font-weight:bold;}
+  footer {
+    background: rgba(0,0,0,0.8);
+    color: white;
+    text-align: center;
+    padding: 12px;
+    margin-top:40px;
+    position: fixed;
+    width: 100%;
+    bottom:0;
+    left:0;
+    font-size:14px;
+    letter-spacing:1px;
+  }
+</style>
+</head>
+<body>
+
+<header>🏦 Bank Management System</header>
+
+<nav id="navMenu">
+  <h3>Navigation</h3>
+  <a onclick="showPage('homePage')">🏠 Home</a>
+  <a onclick="showPage('accountDetailsPage')">👤 Account Details</a>
+  <a onclick="showPage('depositPage')">💰 Deposit Money</a>
+  <a onclick="showPage('withdrawPage')">💸 Withdraw Money</a>
+  <a onclick="showPage('balancePage')">📊 Balance Enquiry</a>
+  <a onclick="showPage('historyPage')">📑 Transaction History</a>
+  <a onclick="showPage('sampleAccountsPage')">👥 Sample Accounts</a>
+  <a onclick="showPage('contactPage')">📞 Contact</a>
+  <a onclick="logout()">🚪 Logout</a>
+</nav>
+
+<div class="content">
+
+  <!-- Login Page -->
+  <div class="card" id="loginPage">
+    <h2>🔑 Login</h2>
+    <input type="number" id="loginAccNo" placeholder="Enter Account Number">
+    <input type="number" id="loginPin" placeholder="Enter PIN">
+    <button onclick="login()">Login</button>
+    <p>New here? You can <a href="#" onclick="showPage('signupPage')">Signup</a></p>
+    <p><a href="#" onclick="showPage('forgotPinPage')">❓ Forgot PIN?</a></p>
+  </div>
+
+  <!-- Forgot PIN Page -->
+  <div class="card hidden" id="forgotPinPage">
+    <h2>❓ Forgot PIN</h2>
+    <input type="number" id="forgotAccNo" placeholder="Enter Account Number">
+    <input type="text" id="forgotAadhar" placeholder="Enter Registered Aadhar Number">
+    <button onclick="resetPin()">Reset PIN</button>
+    <p><a href="#" onclick="showPage('loginPage')">⬅️ Back to Login</a></p>
+  </div>
+
+<!-- Signup Page -->
+<div class="card hidden" id="signupPage">
+  <h2>📝 Signup</h2>
+
+  <label for="signupName">Full Name</label>
+  <input type="text" id="signupName" placeholder="Full Name">
+
+  <label for="signupEmail">Email</label>
+  <input type="email" id="signupEmail" placeholder="Email">
+
+  <label for="signupPhone">Phone Number</label>
+  <input type="number" id="signupPhone" placeholder="Phone Number">
+
+  <label for="signupaadhar">Aadhar Number</label>
+  <input type="text" id="signupaadhar" placeholder="Aadhar Number">
+
+  <label for="signuppan">PAN Number</label>
+  <input type="text" id="signuppan" placeholder="PAN Number">
+
+  <label for="signupdob">Date of Birth</label>
+  <input type="date" id="signupdob">
+
+  <label for="signupaddress">Address</label>
+  <input type="text" id="signupaddress" placeholder="Address">
+
+  <label for="signupDeposit">Initial Deposit</label>
+  <input type="number" id="signupDeposit" placeholder="Initial Deposit">
+
+  <button onclick="signup()">Create Account</button>
+  <p>Already have an account? <a href="#" onclick="showPage('loginPage')">Login</a></p>
+</div>
+
+
+  <!-- Home Page -->
+  <div class="card hidden" id="homePage">
+    <h2 id="welcomeUser">🏠 Welcome</h2>
+    <p>Use the navigation menu to deposit, withdraw, or check your balance.</p>
+  </div>
+
+  <!-- Account Details Page -->
+  <div class="card hidden" id="accountDetailsPage">
+    <h2>👤 Account Details</h2>
+    <table id="accountDetailsTable"></table>
+  </div>
+
+  <!-- Deposit Page -->
+  <div class="card hidden" id="depositPage">
+    <h2>💰 Deposit Money</h2>
+    <input type="number" id="depositAmount" placeholder="Enter Amount">
+    <button onclick="depositMoney()">Deposit</button>
+  </div>
+
+  <!-- Withdraw Page -->
+  <div class="card hidden" id="withdrawPage">
+    <h2>💸 Withdraw Money</h2>
+    <input type="number" id="withdrawAmount" placeholder="Enter Amount">
+    <button onclick="withdrawMoney()">Withdraw</button>
+  </div>
+
+  <!-- Balance Page -->
+  <div class="card hidden" id="balancePage">
+    <h2>📊 Balance Enquiry</h2>
+    <p class="balance" id="balanceDisplay">Current Balance: ₹0</p>
+  </div>
+
+  <!-- Transaction History -->
+  <div class="card hidden" id="historyPage">
+    <h2>📑 Transaction History</h2>
+    <button onclick="downloadExcel()">⬇️ Download Excel</button>
+    <button onclick="downloadPDF()">⬇️ Download PDF</button>
+    <table id="historyTable"></table>
+  </div>
+
+  <!-- Sample Accounts -->
+  <div class="card hidden" id="sampleAccountsPage">
+    <h2>👥 Sample Account Holders</h2>
+    <table>
+      <tr><th>Account No</th><th>Name</th><th>Aadhar</th><th>Balance</th><th>Status</th></tr>
+      <tr><td>1001</td><td>surbhi Shrivastav</td><td>987654345678</td><td>₹50</td><td>domain</td></tr>
+      <tr><td>1002</td><td>Aman Verma</td><td>897654567456</td><td>₹8000</td><td>Active</td></tr>
+      <tr><td>1003</td><td>Roshni Singh</td><td>567322765498</td><td>₹30</td><td>domain</td></tr>
+      <tr><td>1004</td><td>Pretty kumari</td><td>856739678965</td><td>₹70000</td><td>Active</td></tr>
+      <tr><td>1005</td><td>Priyanshi Sharma</td><td>567432198765</td><td>₹50000</td><td>Active</td></tr>
+      <tr><td>1006</td><td>Shivam Sharma</td><td>897654326789</td><td>₹9000</td><td>Active</td></tr>
+      <tr><td>1007</td><td>Shailendra Singh</td><td>987645632178</td><td>₹100000</td><td>Active</td></tr>
+      <tr><td>1009</td><td>shakshi malik</td><td>895432178965</td><td>₹80</td><td>domain</td></tr>
+    </table>
+  </div>
+
+  <!-- Contact Page -->
+  <div class="card hidden" id="contactPage">
+    <h2>📞 Contact Us</h2>
+    <p>Email: preeti3456@gmail.com / priyanshigupta6050@gmail.com</p>
+    <p>Email: sk7324640@gmail.com</p>
+    <p>Phone: +91 8595094887, 9266404341</p>
+    <p>Landline: 1235688997</p>
+    <p>Pin code: 201307</p>
+  </div>
+
+</div>
+
+<footer>© 2025 Bank Management System | Designed by Preeti Kumari</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+let users = {
+  1001: {name:"surbhi Shrivastav", email:"surbhi89@gmail.com", balance:50, status:"domain", pin:1234, history:[]},
+  1002: {name:"Aman Verma", email:"aman8945@gmail.com", balance:8000, status:"Active", pin:2345, history:[]},
+  1003: {name:"Roshni Singh", email:"rohan@gmail.com", balance:30, status:"domain", pin:3456, history:[]},
+  1004: {name:"Pretty kumari", email:"pk3456783@gmail.com", balance:70000, status:"Active", pin:4567, history:[]},
+  1005: {name:"Priyanshi Sharma", email:"priyanshi@gmail.com", balance:50000, status:"Active", pin:5678, history:[]},
+  1006: {name:"Shivam Sharma", email:"shiva@gmail.com", balance:9000, status:"Active", pin:6789, history:[]},
+  1007: {name:"Shailendra Singh", email:"preetikumari@gmail.com", balance:100000, status:"Active", pin:7890, history:[]},
+  1009: {name:"shakshi malik", email:"shakshi345@gmail.com", balance:80, status:"domain", pin:8901, history:[]}
+};
+let currentUser = null;
+let accountCounter = 1010;
+
+function showPage(pageId){
+  document.querySelectorAll(".card").forEach(p=>p.classList.add("hidden"));
+  document.getElementById(pageId).classList.remove("hidden");
+}
+
+function signup(){
+  let name=document.getElementById("signupName").value.trim();
+  let email=document.getElementById("signupEmail").value.trim();
+  let phone=document.getElementById("signupPhone").value.trim();
+  let aadhar=document.getElementById("signupaadhar").value.trim();
+  let pan=document.getElementById("signuppan").value.trim();
+  let dob=document.getElementById("signupdob").value.trim();
+  let address=document.getElementById("signupaddress").value.trim();
+  let deposit=parseFloat(document.getElementById("signupDeposit").value);
+
+  if(!name||!email||!phone||!aadhar||!pan||!dob||!address||isNaN(deposit)||deposit<=0){
+    alert("Please fill all fields correctly!"); return;
+  }
+  let accNo=accountCounter++;
+  let pin=Math.floor(1000+Math.random()*9000);
+  users[accNo]={name,email,phone,aadhar,pan,dob,address,balance:deposit,pin,history:[]};
+  alert("Account Created!\nAccount No: "+accNo+"\nPIN: "+pin);
+  showPage("loginPage");
+}
+
+function login(){
+  let accNo=document.getElementById("loginAccNo").value.trim();
+  let pin=document.getElementById("loginPin").value.trim();
+  if(users[accNo] && users[accNo].pin==pin){
+    currentUser=accNo;
+    document.querySelector("header").innerText="🏦 Bank Management System | Welcome "+users[accNo].name+" (Acc No:"+accNo+")";
+    document.getElementById("welcomeUser").innerText="Welcome "+users[accNo].name+" (Acc No:"+accNo+")";
+    document.getElementById("balanceDisplay").innerText="Current Balance: ₹"+users[accNo].balance;
+    document.getElementById("navMenu").style.display="block";
+    showPage("homePage");
+    loadHistory();
+    loadAccountDetails();
+  } else {alert("Invalid Account Number or PIN!");}
+}
+
+function resetPin(){
+  const accNo = document.getElementById("forgotAccNo").value.trim();
+  const aadharInput = document.getElementById("forgotAadhar").value.trim();
+
+  if(!accNo || !aadharInput){
+    alert("Please enter Account Number and Aadhar number.");
+    return;
+  }
+
+  const user = users[accNo];
+  if(!user){
+    alert("Account number not found.");
+    return;
+  }
+
+  if(!user.aadhar){
+    alert("No Aadhar registered for this account. (Sample accounts may not have Aadhar).");
+    return;
+  }
+
+  // Normalize: remove spaces etc.
+  const storedAadhar = String(user.aadhar).replace(/\s+/g, "");
+  const provided = aadharInput.replace(/\s+/g, "");
+
+  // debug log (open devtools Console to see)
+  console.log("resetPin debug:", { accNo, storedAadhar, provided });
+
+  if(storedAadhar === provided){
+    const newPin = Math.floor(1000 + Math.random() * 9000);
+    user.pin = newPin;
+    alert("Your PIN has been reset!\nNew PIN: " + newPin + "\nPlease login again.");
+    showPage("loginPage");
+  } else {
+    alert("Aadhar number does not match.");
+  }
+}
+
+
+function logout(){
+  currentUser=null;
+  document.querySelector("header").innerText="🏦 Bank Management System";
+  document.getElementById("navMenu").style.display="none";
+  showPage("loginPage");
+}
+
+function depositMoney(){
+  let amount=parseFloat(document.getElementById("depositAmount").value);
+  if(isNaN(amount)||amount<=0){alert("Enter valid amount!");return;}
+  users[currentUser].balance+=amount;
+  addHistory("Deposit",amount,users[currentUser].balance);
+  alert("₹"+amount+" deposited successfully!");
+  document.getElementById("balanceDisplay").innerText="Current Balance: ₹"+users[currentUser].balance;
+  document.getElementById("depositAmount").value="";
+  loadAccountDetails();
+}
+
+function withdrawMoney(){
+  let amount=parseFloat(document.getElementById("withdrawAmount").value);
+  if(isNaN(amount)||amount<=0){alert("Enter valid amount!");return;}
+  if(amount<=users[currentUser].balance){
+    users[currentUser].balance-=amount;
+    addHistory("Withdraw",amount,users[currentUser].balance);
+    alert("₹"+amount+" withdrawn successfully!");
+  } else {alert("Insufficient Balance!");}
+  document.getElementById("balanceDisplay").innerText="Current Balance: ₹"+users[currentUser].balance;
+  document.getElementById("withdrawAmount").value="";
+  loadAccountDetails();
+}
+
+function addHistory(type,amount,balance){
+  if(currentUser){
+    users[currentUser].history.push({date:new Date().toLocaleString(),type,amount,balance});
+    loadHistory();
+  }
+}
+
+function loadHistory(){
+  let table=document.getElementById("historyTable");
+  table.innerHTML = '<tr><th>Date & Time</th><th>Type</th><th>Amount</th><th>Balance</th></tr>';
+  if(currentUser){
+    users[currentUser].history.forEach(h=>{
+      let row=table.insertRow(-1);
+      row.insertCell(0).innerText=h.date;
+      row.insertCell(1).innerText=h.type;
+      row.insertCell(2).innerText="₹"+h.amount;
+      row.insertCell(3).innerText="₹"+h.balance;
+    });
+  }
+}
+
+function loadAccountDetails(){
+  let table=document.getElementById("accountDetailsTable");
+  if(!currentUser) return;
+  let u=users[currentUser];
+  table.innerHTML = `
+    <tr><th>Account No</th><td>${currentUser}</td></tr>
+    <tr><th>Name</th><td>${u.name}</td></tr>
+    <tr><th>Email</th><td>${u.email}</td></tr>
+    <tr><th>Phone</th><td>${u.phone}</td></tr>
+    <tr><th>Aadhar</th><td>${u.aadhar}</td></tr>
+    <tr><th>PAN</th><td>${u.pan}</td></tr>
+    <tr><th>Date of Birth</th><td>${u.dob}</td></tr>
+    <tr><th>Address</th><td>${u.address}</td></tr>
+    <tr><th>Balance</th><td>₹${u.balance}</td></tr>
+  `;
+}
+
+function downloadExcel(){
+  if(!currentUser) return;
+  let data=users[currentUser].history.map(h=>({"Date & Time":h.date,"Type":h.type,"Amount":h.amount,"Balance":h.balance}));
+  let ws=XLSX.utils.json_to_sheet(data);
+  let wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,"History");
+  XLSX.writeFile(wb,"Transaction_History.xlsx");
+}
+
+function downloadPDF(){
+  if(!currentUser) return;
+  const {jsPDF}=window.jspdf;
+  let doc=new jsPDF();
+  doc.text("Transaction History",14,15);
+  doc.autoTable({head:[["Date & Time","Type","Amount","Balance"]],
+    body:users[currentUser].history.map(h=>[h.date,h.type,"₹"+h.amount,"₹"+h.balance])});
+  doc.save("Transaction_History.pdf");
+}
+</script>
+
+</body>
+</html>

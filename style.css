@@ -1,0 +1,75 @@
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background-image: url('bg.jpeg');
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+/* Box design */
+.container {
+    width: 400px;
+    margin: 80px auto;
+    padding: 30px;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 12px;
+    color: white;
+    text-align: center;
+}
+
+/* Heading */
+h2 {
+    font-size: 28px;
+}
+
+/* Input fields */
+input {
+    width: 90%;
+    padding: 10px;
+    margin: 10px;
+    font-size: 18px;
+    border-radius: 5px;
+    border: none;
+}
+
+/* Buttons */
+button, input[type="submit"] {
+    padding: 10px 20px;
+    font-size: 18px;
+    background: #00c6ff;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+}
+
+/* Links */
+a {
+    color: #00c6ff;
+    display: block;
+    margin-top: 10px;
+    font-size: 18px;
+    text-decoration: none;
+}
+label{
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+}
+body{
+    margin: 0;
+    padding-bottom: 60px;
+}
+
+.footer{
+    background-color: black;
+    color: white;
+    text-align: center;
+    padding: 12px;
+    width: 100%;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    font-size: 14px;
+}

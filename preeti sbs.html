@@ -1,0 +1,429 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supermarket Billing System</title>
+  <style>
+    :root{
+      --primary:#66a6ff;
+      --primary-dark:#4a90e2;
+      --card-bg: rgba(255,255,255,0.95);
+      --glass: rgba(255,255,255,0.7);
+    }
+    body{
+  font-family: Arial, sans-serif;
+  margin:0;
+  background: url("https://img.freepik.com/free-vector/shopping-cart-supermarket-illustration_33099-1727.jpg") no-repeat center center/cover;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding-top:20px;
+    }
+    .container{
+      width:90%;
+      max-width:1000px;
+      background:var(--card-bg);
+      padding:20px;
+      border-radius:20px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.2);
+    }
+    h2,h3{text-align:center;color:#333;}
+    input,select,button{
+      padding:10px;
+      margin:6px 0;
+      width:100%;
+      border-radius:8px;
+      border:1px solid #ccc;
+    }
+    button{
+      background:var(--primary);
+      color:white;
+      font-weight:bold;
+      border:none;
+      cursor:pointer;
+      transition:0.3s;
+    }
+    button:hover{background:var(--primary-dark);}
+    .flex{display:flex;flex-wrap:wrap;gap:12px;}
+    .card{
+      flex:1 1 200px;
+      background:var(--glass);
+      padding:12px;
+      border-radius:12px;
+      text-align:center;
+      box-shadow:0 2px 8px rgba(0,0,0,0.1);
+    }
+    .cart,.sales{margin-top:20px;}
+    table{width:100%;border-collapse:collapse;margin-top:10px;}
+    th,td{border:1px solid #ccc;padding:8px;text-align:center;}
+    .msg{font-size:14px;margin-top:6px;}
+    .muted{font-size:13px;color:gray;}
+    .logoutBtn{
+      background:#e74c3c;
+      margin-left:10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Supermarket Billing System</h2>
+
+    <!-- Authentication Section -->
+    <div id="authSection">
+      <h3 id="authTitle">Login</h3>
+
+      <!-- Login Form -->
+      <div id="loginForm">
+        <label>Username</label>
+        <input type="text" id="login_user" placeholder="Enter Username">
+        <label>Password</label>
+        <input type="password" id="login_pass" placeholder="Enter Password">
+        <button onclick="doLogin()">Login</button>
+        <small class="msg" id="loginMsg"></small>
+        <p class="muted">New user? <a href="#" onclick="toggleAuth('signup')">Create Account</a></p>
+        <p class="muted"><a href="#" onclick="toggleAuth('forgot')">Forgot Password?</a></p>
+      </div>
+
+      <!-- Signup Form -->
+      <div id="signupForm" style="display:none;">
+        <label>Full Name</label>
+        <input type="text" id="su_name" placeholder="Your name" />
+        <label>Email</label>
+        <input type="text" id="su_email" placeholder="name@example.com" />
+        <label>Phone</label>
+        <input type="text" id="su_phone" placeholder="9876543210" />
+        <label>Address</label>
+        <input type="text" id="su_address" placeholder="Your address" />
+        <label>Date of Birth</label>
+        <input type="date" id="su_dob" />
+        <label>Username</label>
+        <input type="text" id="su_username" placeholder="Choose Username" />
+        <label>Password</label>
+        <input type="password" id="su_password" placeholder="Choose Password" />
+        <button onclick="doSignup()">Create Account</button>
+        <small class="msg" id="signupMsg"></small>
+        <p class="muted">Already have account? <a href="#" onclick="toggleAuth('login')">Login</a></p>
+      </div>
+
+      <!-- Forgot Password Form -->
+      <div id="forgotForm" style="display:none;">
+        <label>Username</label>
+        <input type="text" id="fp_username" placeholder="Enter your username" />
+        <label>New Password</label>
+        <input type="password" id="fp_password" placeholder="Enter new password" />
+        <button onclick="resetPassword()">Reset Password</button>
+        <small class="msg" id="forgotMsg"></small>
+        <p class="muted"><a href="#" onclick="toggleAuth('login')">Back to Login</a></p>
+      </div>
+    </div>
+
+<!-- Shop Section -->
+<div id="shopSection" style="display:none;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h1 style="font-size:28px; color:#333;">Welcome, <span id="userName"></span></h1>
+    <button class="logoutBtn" onclick="logout()">Logout</button>
+  </div>
+
+  <h1 style="text-align:center; font-size:36px; background: linear-gradient(to right, #ff6600, #ffcc00);
+           -webkit-background-clip: text;
+           -webkit-text-fill-color: transparent; margin-bottom:20px; text-transform:uppercase; letter-spacing:2px;">
+    Welcome to my supermarket
+  </h1>
+<h3 style="margin-bottom:10px;">Search & Filter Products</h3>
+  <div class="flex" style="margin-bottom:15px;">
+    <input type="text" id="searchBar" placeholder="Search product..." onkeyup="renderProducts()" style="flex:1; padding:10px;">
+    <select id="categoryFilter" onchange="renderProducts()" style="padding:10px;">
+      <option value="all">All Categories</option>
+      <option value="fruits">Fruits</option>
+      <option value="vegetables">Vegetables</option>
+      <option value="dairy">Dairy</option>
+      <option value="household">Household</option>
+    </select>
+  </div>
+
+  <h3 style="margin-bottom:10px;">Products</h3>
+  <div class="flex" id="productList"></div>
+
+  <!-- Add Product Section -->
+  <h3>Add Product</h3>
+  <input type="text" id="p_name" placeholder="Product Name">
+  <input type="number" id="p_price" placeholder="Price">
+  <input type="text" id="p_image" placeholder="Image URL">
+  <select id="p_category">
+    <option value="fruits">Fruits</option>
+    <option value="vegetables">Vegetables</option>
+    <option value="dairy">Dairy</option>
+    <option value="household">Household</option>
+  </select>
+  <button onclick="addNewProduct()">Add Product</button>
+
+  <!-- Cart Section -->
+  <div class="cart">
+    <h3>Your Cart</h3>
+    <table id="cartTable">
+      <tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th></tr>
+    </table>
+    <h3 id="cartTotal">Total: ₹0</h3>
+    <button onclick="checkout()">Checkout</button>
+    <button onclick="printBill()"style="background:#27ae60; margin-left:10px;">🖨️ Print Bill</button>
+  </div>
+
+  <!-- Sales Section -->
+  <div class="sales">
+    <h3>Sales Report</h3>
+    <table id="salesTable">
+      <tr><th>Item</th><th>Qty</th><th>Total</th></tr>
+    </table>
+    <h3 id="salesTotal">Sales Total: ₹0</h3>
+  </div>
+</div>
+
+
+<script>
+let users=[],currentUser=null,cart=[],sales=[];
+let products=[
+  {name:"Apple", price:50, category:"fruits", image:"🍎"},
+  {name:"kiwi", price:100, category:"fruits", image:"🥝"},
+  {name:"orange", price:60, category:"fruits", image:"🍊"},
+  {name:"grapes", price:80, category:"fruits", image:"🍇"},
+  {name:"pineapple", price:150, category:"fruits", image:"🍍"},
+  {name:"watermelon", price:500, category:"fruits", image:"🍉"},
+  {name:"mango", price:700, category:"fruits", image:"🥭"},
+  {name:"Banana", price:30, category:"fruits", image:"🍌"},
+  {name:"Potato", price:25, category:"vegetables", image:"🥔"},
+  {name:"Onion", price:40, category:"vegetables", image:"🧅"},
+  {name:"Ginger", price:75, category:"vegetables", image:"🫚"},
+  {name:"Red chilli", price:90, category:"vegetables", image:"🌶️"},
+  {name:"garlic", price:125, category:"vegetables", image:"🧄"},
+  {name:"Tomato", price:40, category:"vegetables", image:"🍅"},
+  {name:"Milk", price:45, category:"dairy", image:"🥛"},
+  {name:"butter", price:50, category:"dairy", image:"🧈"},
+  {name:"ghee", price:500, category:"dairy", image:"🥒"},
+  {name:"Cheese", price:400, category:"dairy", image:"🧀"},
+  {name:"Soap", price:35, category:"household", image:"🧼"},
+  {name:"Detergent", price:90, category:"household", image:"🧴"},
+  {name:"ice", price:15, category:"household", image:"🧊"},
+  {name:"jug", price:39, category:"household", image:"🏺"},
+
+
+
+];
+
+// Toggle Auth
+function toggleAuth(type){
+  document.getElementById("loginForm").style.display="none";
+  document.getElementById("signupForm").style.display="none";
+  document.getElementById("forgotForm").style.display="none";
+
+  if(type==="signup"){
+    document.getElementById("signupForm").style.display="block";
+    document.getElementById("authTitle").innerText="Create Account";
+  }else if(type==="forgot"){
+    document.getElementById("forgotForm").style.display="block";
+    document.getElementById("authTitle").innerText="Reset Password";
+  }else{
+    document.getElementById("loginForm").style.display="block";
+    document.getElementById("authTitle").innerText="Login";
+  }
+}
+
+// Signup
+function doSignup(){
+  const name=document.getElementById('su_name').value.trim();
+  const email=document.getElementById('su_email').value.trim();
+  const phone=document.getElementById('su_phone').value.trim();
+  const address=document.getElementById('su_address').value.trim();
+  const dob=document.getElementById('su_dob').value.trim();
+  const username=document.getElementById('su_username').value.trim();
+  const password=document.getElementById('su_password').value.trim();
+
+  if(!name||!email||!phone||!address||!dob||!username||!password){
+    document.getElementById('signupMsg').textContent='⚠️ Please fill all fields!';
+    document.getElementById('signupMsg').style.color='red';
+    return;
+  }
+  if(users.find(u=>u.username===username)){
+    document.getElementById('signupMsg').textContent='⚠️ Username already taken!';
+    document.getElementById('signupMsg').style.color='red';
+    return;
+  }
+  users.push({username,password,name,email,phone,address,dob});
+  document.getElementById('signupMsg').textContent="✅ Account created! Please login.";
+  document.getElementById('signupMsg').style.color='green';
+  setTimeout(()=>toggleAuth('login'),2000);
+}
+
+// Login
+function doLogin(){
+  const u=document.getElementById('login_user').value.trim();
+  const p=document.getElementById('login_pass').value.trim();
+  const user=users.find(x=>x.username===u && x.password===p);
+  if(user){
+    currentUser=user;
+    document.getElementById("authSection").style.display="none";
+    document.getElementById("shopSection").style.display="block";
+    document.getElementById("userName").innerText=user.name;
+    renderProducts();
+  }else{
+    document.getElementById('loginMsg').textContent="❌ Invalid username or password!";
+    document.getElementById('loginMsg').style.color="red";
+  }
+}
+
+// Reset Password
+function resetPassword(){
+  const u=document.getElementById('fp_username').value.trim();
+  const newPass=document.getElementById('fp_password').value.trim();
+  const user=users.find(x=>x.username===u);
+  if(user){
+    user.password=newPass;
+    document.getElementById('forgotMsg').textContent="✅ Password reset successful! Please login.";
+    document.getElementById('forgotMsg').style.color="green";
+    setTimeout(()=>toggleAuth('login'),2000);
+  }else{
+    document.getElementById('forgotMsg').textContent="❌ Username not found!";
+    document.getElementById('forgotMsg').style.color="red";
+  }
+}
+
+// Logout
+function logout(){
+  currentUser=null; cart=[];
+  document.getElementById("authSection").style.display="block";
+  document.getElementById("shopSection").style.display="none";
+  document.getElementById('login_user').value="";
+  document.getElementById('login_pass').value="";
+}
+
+// Render Products
+function renderProducts(){
+  const list=document.getElementById("productList");
+  list.innerHTML="";
+  const search=document.getElementById("searchBar").value.toLowerCase();
+  const category=document.getElementById("categoryFilter").value;
+
+  const filtered = products.filter(p=>{
+    // Check name & category
+    return p.name.toLowerCase().includes(search) && 
+           (category==="all" || p.category===category);
+  });
+
+  if(filtered.length===0){
+    list.innerHTML="<p style='text-align:center;color:red'>No products found!</p>";
+    return;
+  }
+
+  filtered.forEach(p=>{
+    const card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=`<h4>${p.image} ${p.name}</h4>
+                    <p>₹${p.price}</p>
+                    <button onclick="addToCart('${p.name}')">Add to Cart</button>`;
+    list.appendChild(card);
+  });
+}
+ //Add products
+  function addNewProduct(){
+  const n=document.getElementById("p_name").value.trim();
+  const pr=+document.getElementById("p_price").value;
+  const img=document.getElementById("p_image").value.trim()||"🛒";
+  const cat=document.getElementById("p_category").value;
+
+  if(!n||!pr){
+    alert("Fill product name and price!");
+    return;
+  }
+
+  products.push({name:n,price:pr,image:img,category:cat});
+
+  // Input fields clear karo
+  document.getElementById("p_name").value="";
+  document.getElementById("p_price").value="";
+  document.getElementById("p_image").value="";
+  document.getElementById("p_category").value="fruits";
+
+  // Search aur category filter reset karo
+  document.getElementById("searchBar").value="";
+  document.getElementById("categoryFilter").value="all";
+
+  renderProducts();
+}
+
+// Add to Cart
+function addToCart(name){
+  const prod=products.find(p=>p.name===name);
+  const item=cart.find(c=>c.name===name);
+  if(item){item.qty++;}else{cart.push({name:prod.name,price:prod.price,qty:1});}
+  renderCart();
+}
+
+// Render Cart
+function renderCart(){
+  const table=document.getElementById("cartTable");
+  table.innerHTML="<tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th></tr>";
+  let total=0;
+  cart.forEach(it=>{
+    let row=table.insertRow();
+    row.insertCell(0).innerText=it.name;
+    row.insertCell(1).innerText="₹"+it.price;
+    row.insertCell(2).innerText=it.qty;
+    row.insertCell(3).innerHTML="₹"+(it.price*it.qty)+
+   " <button onclick=\"removeFromCart('"+it.name+"')\" style='margin-left:8px; background:#e74c3c; color:white; border:none; border-radius:5px; padding:3px 6px; cursor:pointer;'>Remove</button>";
+  });
+  document.getElementById("cartTotal").innerText="Total: ₹"+total;
+}
+function removeFromCart(name){
+  cart = cart.filter(c => c.name !== name); // jis item ka naam match hoga usko hata dega
+  renderCart(); // dubara cart dikhaye updated
+}
+
+// Checkout
+function checkout(){
+  if(cart.length===0){alert("Cart is empty!");return;}
+  cart.forEach(it=>{
+    const sale=sales.find(s=>s.name===it.name);
+    if(sale){sale.qty+=it.qty; sale.total+=it.qty*it.price;}
+    else{sales.push({name:it.name,qty:it.qty,total:it.qty*it.price});}
+  });
+  cart=[];
+  renderCart();
+  renderSales();
+  alert("✅ Checkout successful!");
+}
+
+// Render Sales
+function renderSales(){
+  const table=document.getElementById("salesTable");
+  table.innerHTML="<tr><th>Item</th><th>Qty</th><th>Total</th></tr>";
+  let total=0;
+  sales.forEach(s=>{
+    let row=table.insertRow();
+    row.insertCell(0).innerText=s.name;
+    row.insertCell(1).innerText=s.qty;
+    row.insertCell(2).innerText="₹"+s.total;
+    total+=s.total;
+  });
+  document.getElementById("salesTotal").innerText="Sales Total: ₹"+total;
+}
+
+// Print Bill
+function printBill(){
+  if(cart.length===0){
+    alert("Cart is empty! Nothing to print.");
+    return;
+  }
+  let billWindow=window.open('', '', 'width=600,height=400');
+  billWindow.document.write("<html><head><title>Print Bill</title>");
+  billWindow.document.write("<style>table{width:100%;border-collapse:collapse;} th,td{border:1px solid #000;padding:6px;text-align:center;} h2{text-align:center;}</style>");
+  billWindow.document.write("</head><body>");
+  billWindow.document.write("<h2>🛒 Supermarket Bill</h2>");
+  billWindow.document.write(document.getElementById("cartTable").outerHTML);
+  billWindow.document.write("<h3>"+document.getElementById("cartTotal").innerText+"</h3>");
+  billWindow.document.write("</body></html>");
+  billWindow.document.close();
+  billWindow.print();
+ }
+</script>
+</body>
+</html>
